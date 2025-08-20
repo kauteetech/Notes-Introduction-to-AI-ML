@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI & Machine Learning Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #5a67d8;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #5a67d8;
+            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+        }
+
+        .topic-list {
+            list-style: none;
+        }
+
+        .topic-item {
+            margin-bottom: 8px;
+        }
+
+        .topic-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .topic-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .topic-button.active {
+            background: linear-gradient(135deg, #4c51bf, #553c9a);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .topic-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .topic-button:hover::before {
+            left: 100%;
+        }
+
+        .topic-emoji {
+            font-size: 18px;
+            margin-right: 12px;
+        }
+
+        .topic-count {
+            margin-left: auto;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .topic-title {
+            color: #5a67d8;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .topic-description {
+            color: #718096;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .questions-container {
+            display: none;
+        }
+
+        .questions-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            margin-bottom: 18px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-header {
+            padding: 22px;
+            cursor: pointer;
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .question-header:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2d3748;
+            line-height: 1.6;
+            padding-right: 30px;
+        }
+
+        .toggle-icon {
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #5a67d8;
+            transition: transform 0.3s ease;
+        }
+
+        .question-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .question-content.active {
+            max-height: 600px;
+        }
+
+        .answer-section {
+            padding: 25px;
+            background: linear-gradient(135deg, #f7fafc, #edf2f7);
+        }
+
+        .correct-answer {
+            background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
+            color: #1a202c;
+            padding: 15px 18px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-weight: 600;
+            border-left: 4px solid #38a169;
+            box-shadow: 0 2px 8px rgba(56, 161, 105, 0.2);
+        }
+
+        .explanation {
+            background: linear-gradient(135deg, #ebf8ff, #bee3f8);
+            color: #1a202c;
+            padding: 18px;
+            border-radius: 10px;
+            line-height: 1.7;
+            border-left: 4px solid #4299e1;
+            box-shadow: 0 2px 8px rgba(66, 153, 225, 0.2);
+        }
+
+        .explanation-label {
+            font-weight: 600;
+            color: #2c5282;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .no-questions {
+            text-align: center;
+            padding: 50px;
+            color: #718096;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-message h2 {
+            color: #5a67d8;
+            font-size: 36px;
+            margin-bottom: 18px;
+        }
+
+        .welcome-message p {
+            color: #718096;
+            font-size: 18px;
+            line-height: 1.7;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-results {
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #fed7d7, #feb2b2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .question-card.active .toggle-icon {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                order: 2;
+                max-height: 400px;
+            }
+            
+            .main-content {
+                order: 1;
+            }
+
+            .topic-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="header">
+                <h1>🤖 AI & ML Hub</h1>
+                <p style="color: #718096; font-size: 14px;">Master AI & Machine Learning</p>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Search questions..." id="searchBox">
+                <span class="search-icon">🔍</span>
+            </div>
+
+            <ul class="topic-list" id="topicList">
+                <!-- Topics will be populated by JavaScript -->
+            </ul>
+        </div>
+
+        <div class="main-content" id="mainContent">
+            <div class="welcome-message">
+                <h2>Welcome to AI & ML Learning Hub! 🚀</h2>
+                <p>Explore the fascinating world of Artificial Intelligence and Machine Learning through carefully organized topics. Start with the fundamentals and progress through each section to build your understanding step by step. Each topic builds upon the previous ones, creating a comprehensive learning journey.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const topics = {
+            'ai-fundamentals': {
+                title: '🧠 AI Fundamentals',
+                description: 'Core concepts and definitions in Artificial Intelligence',
+                questions: [
+                    {
+                        question: "Which of the following best defines Artificial Intelligence (AI) according to the lecture material?",
+                        answer: "C",
+                        explanation: "Artificial Intelligence is defined as the set of all tasks in which a computer can make decisions, which can be either rule-based or data-driven. This is a broader definition compared to machine learning, which specifically focuses on data-driven decisions. The lecture differentiates between these two concepts, with AI being the more general term."
+                    },
+                    {
+                        question: "What is the key difference between Artificial Intelligence and Machine Learning as per the lecture notes?",
+                        answer: "C",
+                        explanation: "The lecture clearly defines AI as a broader concept encompassing all tasks where a computer makes decisions, whether through rules or data. In contrast, Machine Learning is a specific branch of AI that focuses exclusively on making decisions based on data. Therefore, ML is a subset of AI."
+                    },
+                    {
+                        question: "What is the term for a type of neural network that uses certain objects called neural networks?",
+                        answer: "B",
+                        explanation: "The lecture defines deep learning as a field of machine learning that uses certain objects called neural networks. Neural networks are the core components of deep learning models, which are used to solve complex problems like image and voice recognition."
+                    }
+                ]
+            },
+            'ml-basics': {
+                title: '📊 Machine Learning Basics',
+                description: 'Core machine learning concepts, features, algorithms, and models',
+                questions: [
+                    {
+                        question: "Machine Learning is described as a combination of which two fields?",
+                        answer: "B",
+                        explanation: "According to the presentation, the equation for machine learning is given as \"MACHINE LEARNING = MATHS + CODING\". This highlights that both mathematical principles and programming skills are fundamental to the field. The lecture also mentions that the amount of coding can vary depending on the job."
+                    },
+                    {
+                        question: "A property or characteristic of data that a model can use to make predictions is known as a(n):",
+                        answer: "B",
+                        explanation: "A feature is explicitly defined as \"any property or characteristic of the data that the model can use to make predictions.\" Features are critical components of a machine learning model, as they provide the information used to identify patterns and make future predictions. Examples from the lecture include email size or the day of the week."
+                    },
+                    {
+                        question: "The process used to build a model is called a(n):",
+                        answer: "C",
+                        explanation: "An algorithm is defined as a procedure or a set of steps used to solve a problem. In the context of machine learning, the lecture specifies that an algorithm is the process used to build the model. The model is then used for making predictions."
+                    },
+                    {
+                        question: "What is the main goal of a machine learning algorithm, as stated in the lecture?",
+                        answer: "B",
+                        explanation: "The lecture explicitly states that \"the goal of an algorithm is to build a model.\" The algorithm is the process or set of steps used to create the model, which is then used for making predictions."
+                    },
+                    {
+                        question: "In the context of the lecture, what is the key difference between a model and an algorithm?",
+                        answer: "B",
+                        explanation: "The lecture provides a clear distinction: \"a model is what we use to make predictions, and an algorithm is what we use to build the model.\" An algorithm is the procedure, and the model is the output of that procedure, which is then applied to new data."
+                    }
+                ]
+            },
+            'ml-types': {
+                title: '🔄 Types of Machine Learning',
+                description: 'Understanding supervised, unsupervised, and reinforcement learning',
+                questions: [
+                    {
+                        question: "What are the three main families of machine learning models mentioned in the lecture?",
+                        answer: "C",
+                        explanation: "The lecture categorizes machine learning models into three main families based on how they operate. These are supervised learning, unsupervised learning, and reinforcement learning. The different types of models within these families are discussed in detail later in the lecture."
+                    },
+                    {
+                        question: "What is the key characteristic of supervised learning?",
+                        answer: "D",
+                        explanation: "Supervised learning is defined as the branch of machine learning that specifically works with labeled data. Labeled data contains a tag or label, such as a category or a number, which the model learns to predict from the input features."
+                    },
+                    {
+                        question: "Which type of data comes with a tag or label?",
+                        answer: "D",
+                        explanation: "The lecture defines labeled data as \"data that comes with a tag, or label.\" This label can be a type, like 'dog' or 'cat', or a number, such as a weight. This type of data is fundamental to supervised learning."
+                    },
+                    {
+                        question: "Which of the following describes Reinforcement Learning?",
+                        answer: "C",
+                        explanation: "Reinforcement learning is distinct because it doesn't rely on a fixed dataset. Instead, a model receives an environment and an agent, which learns to perform a task by receiving positive rewards for desired actions and punishments for undesired ones."
+                    },
+                    {
+                        question: "In reinforcement learning, what guides the agent to make the right decisions?",
+                        answer: "C",
+                        explanation: "Reinforcement learning is described as a type of machine learning where an agent navigates an environment to perform a task. The environment provides rewards and punishments to guide the agent to make the correct decisions and reach its goal."
+                    }
+                ]
+            },
+            'supervised-learning': {
+                title: '📈 Supervised Learning',
+                description: 'Regression, classification, and supervised learning techniques',
+                questions: [
+                    {
+                        question: "A regression model is used to predict what type of data?",
+                        answer: "B",
+                        explanation: "Regression models are specifically designed to predict numerical data. The output of a regression model is a number. The lecture provides an example of a housing price model, where the predicted price is a number."
+                    },
+                    {
+                        question: "A classification model is used to predict what type of data?",
+                        answer: "C",
+                        explanation: "Classification models are used to predict categorical data. The output of a classification model is a category or a state from a finite set of possibilities, such as 'spam' or 'ham', or 'cat' or 'dog'."
+                    },
+                    {
+                        question: "Which of the following is an example of numerical data?",
+                        answer: "C",
+                        explanation: "The lecture defines numerical data as any type of data that uses numbers. Examples provided include prices, sizes, or weights. Categorical data, in contrast, uses categories or states like 'cat/dog' or 'male/female'."
+                    },
+                    {
+                        question: "Which of the following is an example of categorical data?",
+                        answer: "D",
+                        explanation: "Categorical data is defined as data that uses categories or states. The lecture provides 'male/female' as an example, alongside 'cat/dog/bird'. It has a finite set of categories to which data points can be associated."
+                    },
+                    {
+                        question: "Which type of supervised learning model would be most appropriate for predicting the life span of a patient?",
+                        answer: "B",
+                        explanation: "Predicting a patient's life span involves predicting a number (the number of years). The lecture defines regression models as those that predict numerical data. Therefore, a regression model would be the most appropriate choice for this task."
+                    },
+                    {
+                        question: "Which type of supervised learning model would be most appropriate for predicting whether an email is 'spam' or 'ham'?",
+                        answer: "C",
+                        explanation: "Predicting whether an email is 'spam' or 'ham' is a task of assigning a category or state. The lecture defines classification models as those that predict categorical data, and it uses the email spam-detection model as a prime example of classification."
+                    }
+                ]
+            },
+            'unsupervised-learning': {
+                title: '🔍 Unsupervised Learning',
+                description: 'Clustering, dimensionality reduction, and generative learning',
+                questions: [
+                    {
+                        question: "Which of the following is NOT a main branch of unsupervised learning mentioned in the lecture?",
+                        answer: "D",
+                        explanation: "The lecture identifies three main branches of unsupervised learning: clustering, dimensionality reduction, and generative learning. Reinforcement learning is a separate family of machine learning models that operates differently, without labeled data or a fixed dataset."
+                    },
+                    {
+                        question: "What is the purpose of clustering algorithms?",
+                        answer: "C",
+                        explanation: "Clustering algorithms are used to group data points into clusters based on their similarities. This is a core concept in unsupervised learning, as it helps to discover patterns in unlabeled datasets. The lecture mentions examples like K-means and hierarchical clustering."
+                    },
+                    {
+                        question: "What does `Clustering` do?",
+                        answer: "B",
+                        explanation: "Clustering algorithms are described as splitting a dataset into similar groups based on a measure of similarity. This is a core task in unsupervised learning, used to find natural groupings within unlabeled data. The lecture mentions examples like K-means and DBSCAN."
+                    },
+                    {
+                        question: "What is the purpose of dimensionality reduction algorithms?",
+                        answer: "B",
+                        explanation: "Dimensionality reduction algorithms are used to simplify data by faithfully describing it with fewer features. This can be a useful preprocessing step to reduce the complexity of a dataset before applying other machine learning techniques."
+                    },
+                    {
+                        question: "How is `dimensionality reduction` different from `clustering`?",
+                        answer: "B",
+                        explanation: "The lecture explains that clustering simplifies data by grouping rows into one, while dimensionality reduction simplifies data by reducing the number of columns (features). The core difference is that clustering organizes data points, while dimensionality reduction makes the data itself simpler to work with."
+                    },
+                    {
+                        question: "Generative adversarial networks (GANs) are a popular example of which type of machine learning?",
+                        answer: "C",
+                        explanation: "The lecture highlights that generative adversarial networks (GANs) are a popular generative algorithm. Generative learning is a branch of unsupervised learning that creates new data points, such as ultra-realistic faces, images, or videos, that resemble the existing data."
+                    },
+                    {
+                        question: "Which of the following is an example of a generative algorithm?",
+                        answer: "B",
+                        explanation: "Generative adversarial networks (GANs) are specifically named in the lecture as a popular generative algorithm. Generative learning, a branch of unsupervised learning, is used to create new data that resembles existing data."
+                    },
+                    {
+                        question: "What is a `Generative` algorithm?",
+                        answer: "C",
+                        explanation: "Generative algorithms are defined as those that can generate new data points that resemble the existing data. The lecture cites ultra-realistic images and videos created by computers as examples of this type of machine learning."
+                    }
+                ]
+            },
+            'model-training': {
+                title: '🎯 Model Training & Evaluation',
+                description: 'Training, testing, validation, and model evaluation techniques',
+                questions: [
+                    {
+                        question: "What is the \"golden rule\" of testing and training machine learning models?",
+                        answer: "B",
+                        explanation: "The lecture explicitly states a \"GOLDEN RULE\": \"Thou shalt never use your testing data for training.\" This rule is critical for accurately evaluating a model's performance on unseen data and preventing overfitting. Breaking this rule can lead to misleading performance metrics."
+                    },
+                    {
+                        question: "What is the purpose of a validation set?",
+                        answer: "B",
+                        explanation: "The validation set is introduced as a way to choose the best model. It is a portion of the dataset used specifically for making decisions on which model to use after they have been trained on the training set. This helps prevent overfitting to the testing data."
+                    },
+                    {
+                        question: "What is the purpose of the error function in machine learning?",
+                        answer: "B",
+                        explanation: "The error function is used to determine whether a classifier is good or bad. It measures the discrepancy between the model's predictions and the actual labels, providing a quantitative way to assess the model's performance. The lecture presents three examples of error functions."
+                    }
+                ]
+            },
+            'linear-models': {
+                title: '📏 Linear Models',
+                description: 'Linear regression, weights, bias, and linear model applications',
+                questions: [
+                    {
+                        question: "What is the role of a 'weight' in a linear regression model?",
+                        answer: "C",
+                        explanation: "In the linear regression example for house prices, the price per room is referred to as the \"weight of that corresponding feature.\" The weight is a coefficient that determines the impact of a particular feature on the final prediction."
+                    },
+                    {
+                        question: "According to the lecture, what is the role of a 'bias' in a linear regression model?",
+                        answer: "C",
+                        explanation: "In the context of the housing price example, the 'bias' is defined as the 'base price' of the house. It's a constant term in the linear equation that represents the baseline value when all features are zero."
+                    },
+                    {
+                        question: "The `Price = 100 + 50(Number of rooms)` equation from the lecture is an example of a:",
+                        answer: "C",
+                        explanation: "This formula predicts a numerical value (price) based on a feature (number of rooms). The lecture explicitly states that this is an example of building a regression model for housing prices. Regression models are used to predict numerical data."
+                    },
+                    {
+                        question: "According to the lecture, what happens if the data is not in a line and a linear model is used?",
+                        answer: "D",
+                        explanation: "When data is not linear, a simple linear regression model would not be a good fit. The lecture suggests that in such cases, non-linear regression models, like polynomial regression, are more appropriate. This allows the model to fit curves rather than just straight lines to the data."
+                    }
+                ]
+            },
+            'classification-models': {
+                title: '🏷️ Classification Models',
+                description: 'Perceptron, logistic regression, and classification techniques',
+                questions: [
+                    {
+                        question: "What is a `perceptron` classifier?",
+                        answer: "D",
+                        explanation: "The lecture describes perceptron classifiers and mentions that their prediction, ŷ, is determined by a step function applied to a linear combination of weights and features. The step function outputs either 0 or 1, making it a simple binary classifier."
+                    },
+                    {
+                        question: "What is a `step function` used for in a perceptron classifier?",
+                        answer: "B",
+                        explanation: "The step function is used to create a hard cutoff for the prediction. It outputs a 1 if the input is greater than or equal to 0, and a 0 if the input is less than 0. This is a binary classification, making a clear decision based on the calculated score."
+                    },
+                    {
+                        question: "What is a `sigmoid` function used for in classification?",
+                        answer: "C",
+                        explanation: "The sigmoid function is introduced in the context of logistic classifiers as a way to use a probability approach for classification. Unlike the step function's hard cutoff, the sigmoid function provides a continuous output between 0 and 1, which can be interpreted as a probability."
+                    },
+                    {
+                        question: "The total log loss is calculated by:",
+                        answer: "A",
+                        explanation: "The lecture explains how to calculate the total log loss by summing up the log loss for each data point in the dataset. This metric is used to evaluate the performance of classification models, particularly those using a probability approach."
+                    }
+                ]
+            },
+            'overfitting-regularization': {
+                title: '⚖️ Overfitting & Regularization',
+                description: 'Model complexity, overfitting, underfitting, and regularization techniques',
+                questions: [
+                    {
+                        question: "What is overfitting in the context of machine learning?",
+                        answer: "B",
+                        explanation: "Overfitting is a common problem in machine learning where a model learns the training data too well, including the noise and random fluctuations, and as a result, performs poorly when it encounters new, unseen data. The lecture discusses methods like regularization and the use of validation sets to combat this issue."
+                    },
+                    {
+                        question: "What is the term for a model that has an error because it has been built to be too simple for the data?",
+                        answer: "C",
+                        explanation: "While not explicitly defined, the concept is addressed in the context of avoiding overfitting and finding the right model complexity. An underfit model is one that is too simple and fails to capture the underlying trend of the data, resulting in poor performance on both training and testing sets. This is contrasted with overfitting, where a model is too complex."
+                    },
+                    {
+                        question: "What does a model with `high complexity` typically indicate?",
+                        answer: "D",
+                        explanation: "A model with high complexity has more parameters and can fit the training data very closely. However, this often comes at the cost of generalizing poorly to new data, a phenomenon known as overfitting. The lecture presents this relationship in the context of the model complexity graph and regularization."
+                    },
+                    {
+                        question: "The L1 norm and L2 norm are used as a way to measure a model's:",
+                        answer: "C",
+                        explanation: "The L1 and L2 norms are presented in the lecture as methods for measuring how complex a model is. By calculating the absolute values (L1) or squared values (L2) of a model's weights, these norms provide a numerical way to quantify complexity. This is important for regularization techniques to prevent overfitting."
+                    },
+                    {
+                        question: "What problem is addressed by the use of regularization techniques like LASSO and Ridge regression?",
+                        answer: "C",
+                        explanation: "The lecture introduces regularization as an alternative to avoid overfitting. It does so by modifying the error function to include a term for model complexity (L1 or L2 norm). This encourages the algorithm to find a good balance between fitting the data and keeping the model simple."
+                    },
+                    {
+                        question: "What does the acronym LASSO stand for in the context of regularization?",
+                        answer: "A",
+                        explanation: "The lecture provides the full name for LASSO as \"least absolute shrinkage and selection operator.\" This is a type of regularization that adds a penalty equivalent to the L1 norm of the weights to the regression error, helping to reduce overfitting."
+                    }
+                ]
+            },
+            'neural-networks': {
+                title: '🧠 Neural Networks',
+                description: 'Deep learning, neural networks, and common challenges',
+                questions: [
+                    {
+                        question: "Which of the following is a potential problem in training neural networks mentioned in the lecture?",
+                        answer: "C",
+                        explanation: "The lecture's section on neural networks mentions several potential problems in training them, specifically including the \"vanishing gradient problem\" and overfitting. These are common challenges that require special techniques to address."
+                    }
+                ]
+            },
+            'applications-examples': {
+                title: '🎯 Applications & Examples',
+                description: 'Real-world applications and practical examples of machine learning',
+                questions: [
+                    {
+                        question: "According to the lecture, what is one of the ways used to generate video and music recommendations?",
+                        answer: "B",
+                        explanation: "The lecture mentions that one of the ways to generate video and music recommendations is to predict the amount of time a user will watch a video or listen to a song. This is an example of a regression problem, as it involves predicting a numerical value."
+                    },
+                    {
+                        question: "In the context of the sentiment analysis case study, what was the issue with the rule \"If an email is sent on the weekend, it is spam\"?",
+                        answer: "C",
+                        explanation: "The lecture presents a scenario where a model based on the day of the week incorrectly classified a legitimate birthday invitation from a friend as spam because it was sent on a Sunday. This highlights the problem of having a model that doesn't generalize well to all data points."
+                    },
+                    {
+                        question: "The sentiment analysis case study with the alien language illustrated the importance of what?",
+                        answer: "B",
+                        explanation: "The alien language example, particularly the phrases \"I am not sad, I'm happy\" and \"I am not happy, I am sad,\" demonstrated that simply counting \"happy\" and \"sad\" words is insufficient. The context and negation are crucial, showing that models need to understand meaning beyond a simple count."
+                    },
+                    {
+                        question: "What is a common use of `Reinforcement Learning`?",
+                        answer: "C",
+                        explanation: "The lecture gives the example of a 'grid world' where a robot (agent) learns to find a treasure chest while avoiding a dragon. Autonomous driving is also mentioned as a modern application. These scenarios involve an agent learning through trial and error with rewards and punishments."
+                    },
+                    {
+                        question: "Which of the following is NOT an example of a type of machine learning application mentioned in the lecture?",
+                        answer: "C",
+                        explanation: "The lecture lists several examples of machine learning applications, including medical diagnoses, recommendation systems, image recognition, text processing, and self-driving cars. Weather forecasting is not explicitly mentioned as an example in the provided text."
+                    }
+                ]
+            }
+        };
+
+        let currentTopic = '';
+        let allQuestions = [];
+        let questionCounter = 0;
+
+        // Flatten all questions for search
+        Object.keys(topics).forEach(topicKey => {
+            topics[topicKey].questions.forEach(q => {
+                questionCounter++;
+                allQuestions.push({...q, topic: topicKey, topicTitle: topics[topicKey].title, id: questionCounter});
+            });
+        });
+
+        // Render topics in sidebar
+        function renderTopics() {
+            const topicList = document.getElementById('topicList');
+            topicList.innerHTML = '';
+            
+            Object.keys(topics).forEach(topicKey => {
+                const topic = topics[topicKey];
+                const li = document.createElement('li');
+                li.className = 'topic-item';
+                li.innerHTML = `
+                    <button class="topic-button" data-topic="${topicKey}">
+                        <span class="topic-text">${topic.title}</span>
+                        <span class="topic-count">${topic.questions.length}</span>
+                    </button>
+                `;
+                topicList.appendChild(li);
+            });
+
+            // Add event listeners
+            document.querySelectorAll('.topic-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const topicKey = button.getAttribute('data-topic');
+                    showTopic(topicKey);
+                });
+            });
+        }
+
+        // Show questions for a specific topic
+        function showTopic(topicKey) {
+            currentTopic = topicKey;
+            const topic = topics[topicKey];
+            
+            // Update active topic
+            document.querySelectorAll('.topic-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-topic="${topicKey}"]`).classList.add('active');
+            
+            // Update header
+            const mainContent = document.getElementById('mainContent');
+            mainContent.innerHTML = `
+                <div class="content-header">
+                    <h2 class="topic-title">${topic.title}</h2>
+                    <p class="topic-description">${topic.description}</p>
+                </div>
+                <div class="questions-container active">
+                    ${renderQuestions(topic.questions)}
+                </div>
+            `;
+
+            // Add click handlers for questions
+            addQuestionHandlers();
+        }
+
+        // Render questions
+        function renderQuestions(questions) {
+            if (questions.length === 0) {
+                return '<div class="no-questions">No questions found matching your search.</div>';
+            }
+            
+            return questions.map((q, index) => `
+                <div class="question-card" data-question-id="${q.id || index}">
+                    <div class="question-header">
+                        <div class="question-number">Question ${q.id || index + 1}</div>
+                        <div class="question-text">${q.question}</div>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="question-content">
+                        <div class="answer-section">
+                            <div class="explanation">
+                                <span class="explanation-label">Explanation:</span>
+                                ${q.explanation}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add question click handlers
+        function addQuestionHandlers() {
+            document.querySelectorAll('.question-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const card = header.closest('.question-card');
+                    const content = card.querySelector('.question-content');
+                    
+                    card.classList.toggle('active');
+                    content.classList.toggle('active');
+                });
+            });
+        }
+
+        // Search functionality
+        function setupSearch() {
+            const searchBox = document.getElementById('searchBox');
+            searchBox.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                
+                if (query === '') {
+                    if (currentTopic) {
+                        showTopic(currentTopic);
+                    } else {
+                        showWelcome();
+                    }
+                    return;
+                }
+                
+                const filteredQuestions = allQuestions.filter(q => 
+                    q.question.toLowerCase().includes(query) ||
+                    q.explanation.toLowerCase().includes(query) ||
+                    q.topicTitle.toLowerCase().includes(query)
+                );
+                
+                // Show search results
+                const mainContent = document.getElementById('mainContent');
+                mainContent.innerHTML = `
+                    <div class="content-header">
+                        <h2 class="topic-title">Search Results</h2>
+                        <p class="topic-description">Found ${filteredQuestions.length} questions matching "${query}"</p>
+                    </div>
+                    <div class="questions-container active">
+                        ${renderQuestions(filteredQuestions.map(q => ({
+                            ...q,
+                            question: highlightText(q.question, query),
+                            explanation: highlightText(q.explanation, query)
+                        })))}
+                    </div>
+                `;
+                
+                addQuestionHandlers();
+            });
+        }
+
+        // Highlight search terms
+        function highlightText(text, query) {
+            const regex = new RegExp(`(${query})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        }
+
+        // Show welcome message
+        function showWelcome() {
+            const mainContent = document.getElementById('mainContent');
+            mainContent.innerHTML = `
+                <div class="welcome-message">
+                    <h2>Welcome to AI & ML Learning Hub! 🚀</h2>
+                    <p>Explore the fascinating world of Artificial Intelligence and Machine Learning through carefully organized topics. Start with the fundamentals and progress through each section to build your understanding step by step. Each topic builds upon the previous ones, creating a comprehensive learning journey.</p>
+                </div>
+            `;
+            currentTopic = '';
+            document.querySelectorAll('.topic-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTopics();
+            setupSearch();
+        });
+    </script>
+</body>
+</html>
